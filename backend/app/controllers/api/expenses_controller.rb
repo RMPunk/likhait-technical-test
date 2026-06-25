@@ -1,6 +1,6 @@
 class Api::ExpensesController < ApplicationController
   def index
-    expenses = Expense.includes(:category).order(created_at: :desc)
+    expenses = Expense.includes(:category).order(date: :desc) #Fix: Sort by date field instead of created_at
 
     if params[:year].present? && params[:month].present?
       year = params[:year].to_i
@@ -9,7 +9,7 @@ class Api::ExpensesController < ApplicationController
       start_date = Date.new(year, month, 1)
       end_date = start_date.end_of_month
 
-      expenses = expenses.where(created_at: start_date.beginning_of_day..end_date.end_of_day)
+      expenses = expenses.where(date: start_date.beginning_of_day..end_date.end_of_day) #Fix date that should belong in their month
     end
 
     render json: expenses.map { |expense| format_expense(expense) }
@@ -17,6 +17,7 @@ class Api::ExpensesController < ApplicationController
 
   def create
     expense = Expense.new(expense_params)
+    expense.payer_name ||= "Ram" #Fix error: Assigning default payer_name if not provided
 
     if expense.save
       render json: format_expense(expense), status: :created
@@ -44,7 +45,7 @@ class Api::ExpensesController < ApplicationController
   private
 
   def expense_params
-    params.require(:expense).permit(:description, :amount, :category_id, :date)
+    params.require(:expense).permit(:description, :amount, :category_id, :date, :payer_name)
   end
 
   def format_expense(expense)
@@ -53,6 +54,7 @@ class Api::ExpensesController < ApplicationController
       description: expense.description,
       amount: expense.amount.to_f,
       category: expense.category.name,
+      payer_name: expense.payer_name, #Fix error in the frontend: Ensure that the payer_name is included in the JSON response
       date: expense.date.to_s,
       created_at: expense.created_at,
       updated_at: expense.updated_at
