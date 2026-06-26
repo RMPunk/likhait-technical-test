@@ -10,6 +10,7 @@ import { useExpenseForm } from "../hooks/useExpenseForm";
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
+  categories?: string[];
   onSubmit: (data: ExpenseFormData) => Promise<void>;
   onCancel?: () => void;
   submitLabel?: string;
@@ -17,6 +18,7 @@ interface ExpenseFormProps {
 
 export function ExpenseForm({
   initialData,
+  categories,
   onSubmit,
   onCancel,
   submitLabel = "Add Expense",
@@ -39,10 +41,16 @@ export function ExpenseForm({
     marginTop: "0.5rem",
   };
 
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
+  const categoryOptions = (categories && categories.length
+    ? categories
+    : EXPENSE_CATEGORIES
+  ).map((category) => ({
     value: category,
     label: category,
   }));
+
+  const today = new Date();
+  const maxDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 
   return (
     <form onSubmit={handleSubmit} style={formStyle}>
@@ -85,6 +93,7 @@ export function ExpenseForm({
         value={formData.date}
         onChange={(e) => handleChange("date", e.target.value)}
         error={errors.date}
+        max={maxDate} // ## BONUS-001: Prevent Future Date Expense Creation
         fullWidth
         required
       />

@@ -110,3 +110,21 @@ export async function deleteExpense(id: number): Promise<void> {
     throw new Error("Failed to delete expense");
   }
 }
+
+export async function createCategory(data: { name: string }): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/categories`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ category: data }),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => null);
+    const message = errorBody?.errors
+      ? errorBody.errors.join(", ")
+      : "Failed to create category";
+    throw new Error(message);
+  }
+}
